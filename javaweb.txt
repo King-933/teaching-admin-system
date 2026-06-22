@@ -1,0 +1,259 @@
+基于Java Web的教务系统需求规格说明书
+
+文档信息
+- 项目名称：基于Java Web的教务系统的设计与实现
+- 文档名称：需求规格说明书
+- 版本：2.0
+- 日期：2026-06-22
+
+1. 引言
+
+1.1 编写目的
+本文档旨在详细描述“基于Java Web的教务系统”的功能需求、数据需求与非功能需求，为后续系统设计、数据库设计、后端开发、前端实现及测试提供准确依据。预期读者为系统开发人员、测试人员及课程评审者。
+
+1.2 项目背景
+随着高校办学规模扩大，学院、专业、班级、师生及课程信息的管理日趋复杂。传统手工或单机管理方式难以实现信息集中共享与快速查询，更无法灵活支持课程编排、任务指派、学生选课等场景。因此，开发一套B/S架构的教务管理系统，将核心实体纳入统一平台，对提升教学管理效率、减少信息孤岛、优化资源分配具有现实意义。本系统作为《计算与软件工程II》结课作业，要求基于Java Web技术栈，实现从基础信息管理到课程任务指派、班级课表、选课与统计的完整流程。
+
+1.3 系统目标
+- 构建轻量级教务后端，提供标准RESTful API。
+- 实现学院、教师、专业、班级、学生、课程、课程任务、课程子任务、选修记录等信息的增删改查，所有列表查询均执行多表联合，展示综合信息。
+- 新增或修改记录时，关联字段通过下拉列表选择，禁止手工输入ID。
+- 支持课程任务指派给教师，并通过课程子任务将教师、课程与班级绑定，附带详细上课时间、地点，形成班级课表。
+- 支持学生选修课程任务，生成个人选修课表。
+- 提供班级必修课表、个人选修课表查看以及统计汇总功能。
+- 通过项目实践掌握Maven、Java Web、Jackson、MySQL 8.x、HikariCP、Apache Commons DBUtils及Vue.js等主流技术。
+
+1.4 系统范围
+本系统聚焦教务核心业务，涵盖以下模块：
+1. 学院信息管理
+2. 教师信息管理
+3. 专业信息管理
+4. 班级信息管理
+5. 学生信息管理
+6. 课程信息管理
+7. 课程任务指派（教师与课程关联）
+8. 课程子任务管理（课程任务与班级关联，并设定上课安排）
+9. 选修课程管理（学生选择课程任务）
+10. 课表查看（班级必修课表、个人选修课表）
+11. 统计汇总（如各专业年级学生人数等）
+
+系统不涉及用户登录、权限控制与安全认证，所有接口以开放管理视角提供，以便专注教务数据管理与业务逻辑演示。
+
+2. 系统总体描述
+
+2.1 系统用户角色
+系统不实现多角色登录与鉴权，所有接口面向统一后端服务，可视为管理员全权限操作。为便于描述，隐含角色为“管理员”，可对所有信息进行增删改查。
+
+2.2 运行环境与约束
+- JDK：17
+- 构建工具：Maven 3.8+
+- Web容器：Apache Tomcat 9+（支持Servlet 5.0）
+- 数据库：MySQL 8.x，数据库名 edu_system，字符集 utf8mb4
+- 数据交互：JSON，使用Jackson 2.x 进行序列化与反序列化
+- 数据库连接池：HikariCP（兼容JDK 17）
+- 数据库操作工具：Apache Commons DBUtils
+- 前端（若实现）：Vue.js 3，Axios HTTP客户端，Pico.css样式库
+- API测试（若不实现前端）：APIDash、Postman等
+- 关键约束：所有外键字段在前端页面中必须以 select 下拉框形式提供选项，禁止直接输入ID；后端接收的外键ID必须对应已存在的实体，否则返回错误提示。
+
+3. 功能需求
+
+3.1 学院信息管理
+描述：管理学院（college）基本信息，支持增删改查，列表查询显示学院完整字段。
+接口：
+- GET /api/colleges 返回学院数组，含 id、name、location
+- GET /api/colleges/{id} 返回单个学院
+- POST /api/colleges 创建学院，请求体包含 name（必填）、location
+- PUT /api/colleges/{id} 更新学院
+- DELETE /api/colleges/{id} 删除学院
+业务规则：名称不能为空；删除学院时若存在关联教师或专业，应返回错误提示“存在关联数据，无法删除”。
+
+3.2 教师信息管理
+描述：管理教师（teacher）信息，教师归属某个学院。列表查询时联合学院表，返回 teacher.id、teacher.name、teacher.title、collegeId、collegeName。
+接口：标准CRUD /api/teachers
+字段：id, name（必填）, title（职称）, collegeId（外键，必填）
+业务规则：
+- collegeId 必须对应已存在的学院。
+- 前端新增/修改时，学院字段通过下拉列表选择（显示学院名称，值为ID）。
+- 删除教师时若已关联课程任务，应阻止并提示。
+
+3.3 专业信息管理
+描述：管理专业（speciality），每个专业归属某个学院。列表联合学院表，返回 speciality.id、speciality.name、collegeName。
+接口：CRUD /api/specialities
+字段：id, name（必填）, collegeId（外键）
+业务规则：
+- 专业名称在同一学院内建议唯一。
+- 前端新增/修改时学院通过下拉选择。
+- 删除专业时若有班级关联，应阻止删除。
+
+3.4 班级信息管理
+描述：管理班级（classgroup），班级归属专业。列表联合专业、学院表，返回 classgroup.id、classgroup.name、year、specialityName、collegeName。
+接口：CRUD /api/classgroups
+字段：id, name（班级名称，必填），year（入学年份），specialityId（外键）
+业务规则：
+- 前端新增/修改时，专业通过下拉选择（可级联显示学院名）。
+- 删除班级时若有关联学生或课程子任务，应阻止。
+
+3.5 学生信息管理
+描述：管理学生（student）信息，学生归属班级。列表联合班级、专业、学院表，返回 student.id、student.name、student.studentNo、gender、className、specialityName、collegeName。
+接口：CRUD /api/students
+字段：id, name（必填）, studentNo（学号，必填且唯一）, gender, classgroupId（外键）
+业务规则：
+- 学号全局唯一。
+- 新增/修改时班级通过下拉选择（建议显示格式：“班级名 (专业-学院)”）。
+- 删除学生无前置关联约束（选课记录可同步删除或先检查）。
+
+3.6 课程信息管理
+描述：管理课程（course）基本信息，课程独立存在，用于后续指派。
+接口：CRUD /api/courses
+字段：id, name（课程名，必填且唯一），credit（学分），type（课程类型：必修/选修）
+业务规则：
+- 课程名称唯一。
+- 删除课程时若已被课程任务引用，应阻止删除。
+
+3.7 课程任务指派
+描述：将某一门课程作为教学任务指派给某位教师，记录该教师教授的课程。多对多关联：一名教师可教授多门课，一门课可由多名教师执教。
+接口：
+- GET /api/course-tasks 返回任务列表，含 taskId、courseName、teacherName、teacherTitle、collegeName 等联合信息。
+- POST /api/course-tasks 创建任务，请求体：courseId, teacherId（均可选扩展 semester、location）
+- DELETE /api/course-tasks/{id} 删除任务（修改可提供PUT接口）
+业务规则：
+- courseId、teacherId 必须有效。
+- 同一教师与同一课程的组合不能重复（唯一约束）。
+- 前端页面中课程和教师均通过下拉选择。
+
+3.8 课程子任务管理（必修课表安排）
+描述：将已创建的课程任务进一步指派到具体班级，并设定上课时间、地点等详细安排，形成班级必修课表的核心数据。实体表命名为 course_subtask。
+接口：
+- GET /api/course-subtasks 返回子任务列表，联合显示：子任务id、课程名称、教师姓名、班级名称、上课日/节次、地点、学期等。
+- POST /api/course-subtasks 创建子任务，请求体：courseTaskId, classgroupId, semester, dayOfWeek, startPeriod, endPeriod, location
+- PUT /api/course-subtasks/{id} 修改子任务
+- DELETE /api/course-subtasks/{id} 删除子任务
+字段：id, courseTaskId (FK，必填), classgroupId (FK，必填), semester, dayOfWeek (1-7), startPeriod, endPeriod, location
+业务规则：
+- 引用的课程任务和班级必须存在。
+- 同一班级、同一课程任务不能重复创建子任务。
+- 前端新增/修改时，课程任务通过下拉选择（显示“课程名-教师”），班级通过下拉选择。
+
+3.9 前端页面与交互约束（若实现）
+- 所有列表页面以表格展示联合查询字段。
+- 添加/修改表单中，所有外键字段均通过 select 元素加载对应列表接口数据，显示名称，绑定ID，禁止手工输入ID。
+- 删除操作须有确认弹窗。
+- 使用 Axios 调用API，统一错误处理；样式采用 Pico.css。
+
+3.10 选修课程管理
+描述：实现学生选修已指派的课程任务，记录学生选课信息。实体表 course_election。
+接口：
+- GET /api/course-elections?studentId={id} 查询某学生选课列表，联合显示课程名、教师名、时间、地点等。
+- POST /api/course-elections 学生选课，请求体：studentId, courseTaskId
+- DELETE /api/course-elections/{id} 删除选课记录
+业务规则：
+- studentId 和 courseTaskId 必须有效。
+- 同一学生不能重复选同一课程任务。
+- 可选约束：检查选课时间是否与已选课程冲突（若实现可进一步提升亮点）。
+- 前端页面提供课程任务下拉列表（可筛选仅显示选修类型），学生通过下拉选择。
+
+3.11 课表查看
+描述：提供两个维度的课表查询接口。
+(1) 班级必修课表
+- GET /api/classgroups/{classgroupId}/schedule 返回该班级所有课程子任务（必修安排），按上课日、节次排序，包含课程名、教师、时间、地点等综合信息。
+(2) 个人选修课表
+- GET /api/students/{studentId}/schedule 返回该学生所有已选选修课对应的课程任务信息（可联合课程子任务获取时间地点），呈现课程名、教师、时间、地点。
+前端展示：以表格或卡片形式清晰呈现课表，可考虑按星期分组。
+
+3.12 统计汇总
+描述：提供常用统计查询接口。
+- GET /api/statistics/students-by-speciality-year 按专业和入学年份统计学生人数，返回包含 specialityId, specialityName, year, count 的列表。
+- GET /api/statistics/teacher-course-count 统计每位教师承担的课程任务数量。
+- GET /api/statistics/college-course-count 统计各学院开设课程总数。
+这些数据可辅助教学管理决策，前端可简单渲染为表格。
+
+4. 数据需求
+
+4.1 实体关系概要
+- 学院 1 ── * 教师
+- 学院 1 ── * 专业
+- 专业 1 ── * 班级
+- 班级 1 ── * 学生
+- 课程 * ── * 教师（通过 course_task 关联）
+- 课程任务 1 ── * 课程子任务（course_subtask）关联班级
+- 学生 * ── * 课程任务（通过 course_election 关联选修）
+
+4.2 主要数据表
+表名：college
+主要字段：id, name, location
+约束：name NOT NULL
+
+表名：teacher
+主要字段：id, name, title, college_id
+约束：college_id FK
+
+表名：speciality
+主要字段：id, name, college_id
+约束：college_id FK
+
+表名：classgroup
+主要字段：id, name, year, speciality_id
+约束：speciality_id FK
+
+表名：student
+主要字段：id, name, student_no, gender, classgroup_id
+约束：student_no UNIQUE, classgroup_id FK
+
+表名：course
+主要字段：id, name, credit, type
+约束：name UNIQUE
+
+表名：course_task
+主要字段：id, course_id, teacher_id
+约束：(course_id,teacher_id) UNIQUE
+
+表名：course_subtask
+主要字段：id, course_task_id, classgroup_id, semester, day_of_week, start_period, end_period, location
+约束：(course_task_id,classgroup_id) UNIQUE
+
+表名：course_election
+主要字段：id, student_id, course_task_id
+约束：(student_id,course_task_id) UNIQUE
+
+4.3 数据完整性约束
+- 所有外键字段 NOT NULL，删除被引用记录时默认 RESTRICT（存在关联记录则阻止删除，API 返回错误消息）。
+- 唯一约束如上表。
+
+5. 非功能需求
+
+5.1 性能要求
+- 单机部署，接口响应时间 ＜ 500ms。
+- HikariCP 连接池配置：最小空闲 5，最大连接 20。
+
+5.2 可维护性
+- 采用 MVC 分层，Servlet 控制器 → Service 层 → DAO 层。
+- 使用 Maven 管理依赖，Apache Commons DBUtils 简化 JDBC 操作。
+- API 设计遵循 RESTful 风格，统一返回 JSON 格式：成功 {"code":200, "data":...}，错误 {"code":400, "message":"错误描述"}。
+
+5.3 数据交互规范
+- Jackson 负责 JSON 序列化/反序列化。
+- 前端 Axios 统一 baseURL，拦截异常并提示。
+
+6. 约束与假设
+
+6.1 假设条件
+- 系统为管理员全权限操作，无需登录。
+- 本地开发环境，Tomcat 与 MySQL 均部署于同一机器。
+- 不涉及复杂的排课冲突算法，课程子任务的时间地点由管理员手工设定。
+
+6.2 技术约束
+- 必须使用：JDK 17、MySQL 8.x、Maven、原生 Servlet（或基于 Servlet 的轻量封装）、Jackson、HikariCP、Apache Commons DBUtils。
+- 若实现前端，必须使用 Vue.js 3 + Axios + Pico.css。
+
+7. 验收标准
+1. 学院、教师、专业、班级、学生、课程的基础 CRUD 功能正常，多表联合查询返回预期综合字段。
+2. 课程任务指派、课程子任务管理、选修课程功能完整，增删改查无异常。
+3. 课表查看接口可正确返回班级必修课表与个人选修课表数据。
+4. 统计接口返回正确汇总数值。
+5. 前端页面（或 API 测试集）能完成典型正向流程：添加学院→教师→专业→班级→学生→课程→创建课程任务→创建课程子任务（含时间地点）→学生选课→查看课表→查看统计。
+6. 外键字段在前端均通过下拉选择，禁止手工输入ID。
+7. 删除操作具备外键约束检测，返回明确提示信息。
+8. 系统启动正常，代码分层清晰，无明显 bug。
+
+本需求规格说明书为“计算与软件工程II”课程设计而编写，所列出全部功能均需在系统中实现，以体现完整业务流程与饱满工作量。
