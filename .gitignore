@@ -125,3 +125,6 @@ secrets/
 # ============ 上传目录 ============
 uploads/*
 !uploads/.gitkeep
+
+
+temp
