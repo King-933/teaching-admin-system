@@ -1,17 +1,17 @@
 <template>
   <div>
-    <PageHeader title="教务管理系统">
-      <template #actions>
-        <button class="btn btn-secondary btn-sm" @click="resetData">重置数据</button>
-      </template>
-    </PageHeader>
+    <div class="page-header">
+      <h1>教务管理系统</h1>
+    </div>
 
     <!-- Stats overview -->
     <div class="stats-row">
-      <div v-for="s in statsCards" :key="s.label" class="stat-card">
-        <div class="stat-num">{{ s.value }}</div>
-        <div class="stat-label">{{ s.label }}</div>
-      </div>
+      <div class="stat-card"><div class="stat-num">{{ stats.colleges }}</div><div class="stat-label">学院</div></div>
+      <div class="stat-card"><div class="stat-num">{{ stats.teachers }}</div><div class="stat-label">教师</div></div>
+      <div class="stat-card"><div class="stat-num">{{ stats.students }}</div><div class="stat-label">学生</div></div>
+      <div class="stat-card"><div class="stat-num">{{ stats.courses }}</div><div class="stat-label">课程</div></div>
+      <div class="stat-card"><div class="stat-num">{{ stats.courseTasks }}</div><div class="stat-label">课程任务</div></div>
+      <div class="stat-card"><div class="stat-num">{{ stats.elections }}</div><div class="stat-label">选修记录</div></div>
     </div>
 
     <!-- Module cards -->
@@ -23,36 +23,14 @@
         <p>{{ m.desc }}</p>
       </NuxtLink>
     </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
 import api, { type ApiResponse } from '~/composables/useApi'
 
-const toast = useToast()
-
-interface Stats {
-  colleges: number
-  teachers: number
-  students: number
-  courses: number
-  courseTasks: number
-  elections: number
-}
-
-const stats = reactive<Stats>({
-  colleges: 0, teachers: 0, students: 0,
-  courses: 0, courseTasks: 0, elections: 0,
-})
-
-const statsCards = computed(() => [
-  { label: '学院', value: stats.colleges },
-  { label: '教师', value: stats.teachers },
-  { label: '学生', value: stats.students },
-  { label: '课程', value: stats.courses },
-  { label: '课程任务', value: stats.courseTasks },
-  { label: '选修记录', value: stats.elections },
-])
+const stats = reactive({ colleges: 0, teachers: 0, students: 0, courses: 0, courseTasks: 0, elections: 0 })
 
 const modules = [
   { to: '/colleges', title: '学院管理', desc: '管理学院基本信息，包括名称和所在位置', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>' },
@@ -68,7 +46,7 @@ const modules = [
   { to: '/statistics', title: '统计汇总', desc: '按专业、教师、学院维度进行数据统计', icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>' },
 ]
 
-async function loadStats() {
+async function refreshStats() {
   try {
     const [colRes, teaRes, stuRes, couRes, ctRes, ceRes] = await Promise.all([
       api.get<ApiResponse>('/api/colleges'),
@@ -84,19 +62,8 @@ async function loadStats() {
     stats.courses = couRes.data.data?.length || 0
     stats.courseTasks = ctRes.data.data?.length || 0
     stats.elections = ceRes.data.data?.length || 0
-  } catch { /* 后端不可用时静默 */ }
+  } catch { /* silent */ }
 }
 
-async function resetData() {
-  if (!confirm('确认重置所有数据为初始状态？此操作不可撤销。')) return
-  try {
-    await api.post('/api/reset')
-    toast.success('数据已重置')
-    await loadStats()
-  } catch (e: any) {
-    toast.error(e.message || '重置失败')
-  }
-}
-
-onMounted(() => loadStats())
+onMounted(() => refreshStats())
 </script>

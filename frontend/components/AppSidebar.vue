@@ -1,10 +1,16 @@
 <template>
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <h2>教务管理系统</h2>
-      <span>Edu Admin v2.0</span>
+      <NuxtLink to="/" style="text-decoration:none;color:inherit;display:block;">
+        <h2>教务管理系统</h2>
+        <span>Edu Admin v2.0</span>
+      </NuxtLink>
     </div>
     <nav class="sidebar-nav">
+      <NuxtLink to="/" exact-active-class="active">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V11h6v10"/></svg>
+        首页
+      </NuxtLink>
       <span class="nav-section">基础数据</span>
       <NuxtLink to="/colleges" active-class="active">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>

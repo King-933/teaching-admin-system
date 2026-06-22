@@ -2,6 +2,9 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-22',
   devtools: { enabled: true },
-  css: ['~/assets/css/main.css'],
+  css: [
+    '@picocss/pico/css/pico.min.css',
+    '~/assets/css/main.css',
+  ],
   modules: [],
 })

@@ -4,6 +4,5 @@
     <main class="main-content">
       <NuxtPage />
     </main>
-    <AppToast />
   </div>
 </template>
