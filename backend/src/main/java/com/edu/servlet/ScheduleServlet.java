@@ -29,7 +29,7 @@ public class ScheduleServlet extends HttpServlet {
 
       if ("classgroup".equals(type)) {
         List<Map<String,Object>> list = qr.query(
-          "SELECT cs.day_of_week AS dayOfWeek, cs.start_period AS startPeriod, cs.end_period AS endPeriod, " +
+          "SELECT cs.semester, cs.day_of_week AS dayOfWeek, cs.start_period AS startPeriod, cs.end_period AS endPeriod, " +
           "cs.location, c.name AS courseName, t.name AS teacherName " +
           "FROM course_subtask cs LEFT JOIN course_task ct ON cs.course_task_id=ct.id " +
           "LEFT JOIN course c ON ct.course_id=c.id LEFT JOIN teacher t ON ct.teacher_id=t.id " +
@@ -38,10 +38,10 @@ public class ScheduleServlet extends HttpServlet {
         JsonUtil.writeSuccess(resp, list);
       } else if ("student".equals(type)) {
         List<Map<String,Object>> list = qr.query(
-          "SELECT cs.day_of_week AS dayOfWeek, cs.start_period AS startPeriod, cs.end_period AS endPeriod, " +
+          "SELECT cs.semester, cs.day_of_week AS dayOfWeek, cs.start_period AS startPeriod, cs.end_period AS endPeriod, " +
           "cs.location, c.name AS courseName, t.name AS teacherName " +
           "FROM course_election ce LEFT JOIN course_task ct ON ce.course_task_id=ct.id " +
-          "LEFT JOIN course_subtask cs ON cs.course_task_id=ct.id " +
+          "INNER JOIN course_subtask cs ON cs.course_task_id=ct.id " +
           "LEFT JOIN course c ON ct.course_id=c.id LEFT JOIN teacher t ON ct.teacher_id=t.id " +
           "WHERE ce.student_id=? ORDER BY cs.day_of_week, cs.start_period",
           new MapListHandler(), id);

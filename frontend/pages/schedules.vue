@@ -21,6 +21,9 @@
             </select>
           </div>
         </div>
+        <div v-if="selectedClass && classSchedule.length" style="margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:500;">
+          📅 {{ fmtSemester(classSchedule[0].semester) }}
+        </div>
         <div v-if="selectedClass && classSchedule.length" class="schedule-grid">
           <div class="sg-header"></div>
           <div v-for="d in weekDays" :key="d" class="sg-header">{{ d }}</div>
@@ -50,6 +53,9 @@
             </select>
           </div>
         </div>
+        <div v-if="selectedStudent && studentSchedule.length" style="margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:500;">
+          📅 {{ fmtSemester(studentSchedule[0].semester) }}
+        </div>
         <div v-if="selectedStudent && studentSchedule.length" class="schedule-grid">
           <div class="sg-header"></div>
           <div v-for="d in weekDays" :key="d" class="sg-header">{{ d }}</div>
@@ -74,7 +80,14 @@ import api, { type ApiResponse } from '~/composables/useApi'
 
 const weekDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
-interface ScheduleItem { dayOfWeek: number; startPeriod: number; endPeriod: number; courseName: string; teacherName: string; location: string }
+function fmtSemester(s?: string): string {
+  if (!s) return ''
+  const m = s.match(/^(\d{4})-(\d{4})-(\d)$/)
+  if (m) return `${m[1]}-${m[2]}学年 第${m[3] === '1' ? '一' : '二'}学期`
+  return s
+}
+
+interface ScheduleItem { semester?: string; dayOfWeek: number; startPeriod: number; endPeriod: number; courseName: string; teacherName: string; location: string }
 interface Classgroup { id: number; name: string; specialityName: string; collegeName: string }
 interface Student { id: number; name: string; studentNo: string }
 

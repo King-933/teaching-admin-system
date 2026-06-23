@@ -7,7 +7,7 @@
       </div>
       <table class="data-table" v-if="filteredList.length">
         <thead><tr><th>ID</th><th>课程</th><th>教师</th><th>班级</th><th>学期</th><th>上课日</th><th>节次</th><th>地点</th><th style="width:120px">操作</th></tr></thead>
-        <tbody><tr v-for="item in filteredList" :key="item.id"><td class="num-col">{{ item.id }}</td><td><strong>{{ item.courseName }}</strong></td><td>{{ item.teacherName }}</td><td>{{ item.className }}</td><td>{{ item.semester }}</td><td class="num-col">{{ dayLabel(item.dayOfWeek) }}</td><td class="num-col">{{ item.startPeriod }}-{{ item.endPeriod }}节</td><td>{{ item.location }}</td><td class="actions-col"><button class="btn btn-sm btn-edit" @click="openEdit(item)">编辑</button><button class="btn btn-sm btn-delete" @click="confirmDelete(item)">删除</button></td></tr></tbody>
+        <tbody><tr v-for="item in filteredList" :key="item.id"><td class="num-col">{{ item.id }}</td><td><strong>{{ item.courseName }}</strong></td><td>{{ item.teacherName }}</td><td>{{ item.className }}</td><td>{{ fmtSemester(item.semester) }}</td><td class="num-col">{{ dayLabel(item.dayOfWeek) }}</td><td class="num-col">{{ item.startPeriod }}-{{ item.endPeriod }}节</td><td>{{ item.location }}</td><td class="actions-col"><button class="btn btn-sm btn-edit" @click="openEdit(item)">编辑</button><button class="btn btn-sm btn-delete" @click="confirmDelete(item)">删除</button></td></tr></tbody>
       </table>
       <div class="empty-state" v-else><p>{{ search?'未找到匹配的子任务':'暂无课程子任务' }}</p></div>
     </div>
@@ -40,6 +40,7 @@ const toastVisible = ref(false); const toastType = ref<'success'|'error'>('succe
 let toastTimer: ReturnType<typeof setTimeout>|null = null
 function showToast(type:'success'|'error',msg:string){if(toastTimer)clearTimeout(toastTimer);toastType.value=type;toastMessage.value=msg;toastVisible.value=true;toastTimer=setTimeout(()=>{toastVisible.value=false},3000)}
 function dayLabel(d:number){const m:Record<number,string>={1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',7:'周日'};return m[d]||String(d)}
+function fmtSemester(s:string):string{if(!s)return'';const m=s.match(/^(\d{4})-(\d{4})-(\d)$/);return m?`${m[1]}-${m[2]}学年 第${m[3]==='1'?'一':'二'}学期`:s}
 const filteredList = computed(()=>{const q=search.value.toLowerCase();return q?list.value.filter(s=>s.courseName.toLowerCase().includes(q)||s.teacherName.toLowerCase().includes(q)||s.className.toLowerCase().includes(q)):list.value})
 async function refresh(){try{const[sRes,ctRes,cRes]=await Promise.all([api.get<ApiResponse<SubTask[]>>('/api/course-subtasks'),api.get<ApiResponse<CourseTask[]>>('/api/course-tasks'),api.get<ApiResponse<Classgroup[]>>('/api/classgroups')]);list.value=sRes.data.data||[];tasks.value=ctRes.data.data||[];classgroups.value=cRes.data.data||[]}catch(e:any){showToast('error',e.message)}}
 function openAdd(){isEdit.value=false;editId.value=null;form.courseTaskId=0;form.classgroupId=0;form.semester='2025-2026-1';form.dayOfWeek=1;form.startPeriod=1;form.endPeriod=2;form.location='';showModal.value=true}
