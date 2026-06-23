@@ -23,6 +23,7 @@ application-local.yml
 application-local.properties
 application-dev.yml
 application-dev.properties
+db.properties
 
 # ============ Java 运行时 ============
 hs_err_pid*

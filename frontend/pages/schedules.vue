@@ -95,11 +95,11 @@ function getStudentCell(day: number, period: number) {
 
 async function loadClassSchedule() {
   if (!selectedClass.value) return
-  try { const res = await api.get<ApiResponse<ScheduleItem[]>>(`/api/classgroups/${selectedClass.value}/schedule`); classSchedule.value = res.data.data || [] } catch { /* silent */ }
+  try { const res = await api.get<ApiResponse<ScheduleItem[]>>(`/api/schedule/classgroup/${selectedClass.value}`); classSchedule.value = res.data.data || [] } catch { /* silent */ }
 }
 async function loadStudentSchedule() {
   if (!selectedStudent.value) return
-  try { const res = await api.get<ApiResponse<ScheduleItem[]>>(`/api/students/${selectedStudent.value}/schedule`); studentSchedule.value = res.data.data || [] } catch { /* silent */ }
+  try { const res = await api.get<ApiResponse<ScheduleItem[]>>(`/api/schedule/student/${selectedStudent.value}`); studentSchedule.value = res.data.data || [] } catch { /* silent */ }
 }
 
 onMounted(async () => {

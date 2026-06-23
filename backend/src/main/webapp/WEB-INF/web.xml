@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
+         version="5.0">
+
+  <display-name>教务管理系统</display-name>
+
+  <!-- CORS 过滤器 -->
+  <filter>
+    <filter-name>CorsFilter</filter-name>
+    <filter-class>com.edu.servlet.CorsFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>CorsFilter</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+
+  <!-- 编码过滤器 -->
+  <filter>
+    <filter-name>EncodingFilter</filter-name>
+    <filter-class>com.edu.servlet.EncodingFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>EncodingFilter</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+
+  <!-- ============ 基础数据 ============ -->
+  <servlet>
+    <servlet-name>CollegeServlet</servlet-name>
+    <servlet-class>com.edu.servlet.CollegeServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CollegeServlet</servlet-name>
+    <url-pattern>/api/colleges</url-pattern>
+    <url-pattern>/api/colleges/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>TeacherServlet</servlet-name>
+    <servlet-class>com.edu.servlet.TeacherServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>TeacherServlet</servlet-name>
+    <url-pattern>/api/teachers</url-pattern>
+    <url-pattern>/api/teachers/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>SpecialityServlet</servlet-name>
+    <servlet-class>com.edu.servlet.SpecialityServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>SpecialityServlet</servlet-name>
+    <url-pattern>/api/specialities</url-pattern>
+    <url-pattern>/api/specialities/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>ClassgroupServlet</servlet-name>
+    <servlet-class>com.edu.servlet.ClassgroupServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>ClassgroupServlet</servlet-name>
+    <url-pattern>/api/classgroups</url-pattern>
+    <url-pattern>/api/classgroups/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>StudentServlet</servlet-name>
+    <servlet-class>com.edu.servlet.StudentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>StudentServlet</servlet-name>
+    <url-pattern>/api/students</url-pattern>
+    <url-pattern>/api/students/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>CourseServlet</servlet-name>
+    <servlet-class>com.edu.servlet.CourseServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CourseServlet</servlet-name>
+    <url-pattern>/api/courses</url-pattern>
+    <url-pattern>/api/courses/*</url-pattern>
+  </servlet-mapping>
+
+  <!-- ============ 课程与教学 ============ -->
+  <servlet>
+    <servlet-name>CourseTaskServlet</servlet-name>
+    <servlet-class>com.edu.servlet.CourseTaskServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CourseTaskServlet</servlet-name>
+    <url-pattern>/api/course-tasks</url-pattern>
+    <url-pattern>/api/course-tasks/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>CourseSubtaskServlet</servlet-name>
+    <servlet-class>com.edu.servlet.CourseSubtaskServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CourseSubtaskServlet</servlet-name>
+    <url-pattern>/api/course-subtasks</url-pattern>
+    <url-pattern>/api/course-subtasks/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>CourseElectionServlet</servlet-name>
+    <servlet-class>com.edu.servlet.CourseElectionServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CourseElectionServlet</servlet-name>
+    <url-pattern>/api/course-elections</url-pattern>
+    <url-pattern>/api/course-elections/*</url-pattern>
+  </servlet-mapping>
+
+  <!-- ============ 查询与统计 ============ -->
+  <servlet>
+    <servlet-name>ScheduleServlet</servlet-name>
+    <servlet-class>com.edu.servlet.ScheduleServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>ScheduleServlet</servlet-name>
+    <url-pattern>/api/schedule/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>StatisticsServlet</servlet-name>
+    <servlet-class>com.edu.servlet.StatisticsServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>StatisticsServlet</servlet-name>
+    <url-pattern>/api/statistics/*</url-pattern>
+  </servlet-mapping>
+</web-app>
