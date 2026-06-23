@@ -7,4 +7,7 @@ export default defineNuxtConfig({
     '~/assets/css/main.css',
   ],
   modules: [],
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
 })
